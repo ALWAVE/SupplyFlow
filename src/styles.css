@@ -1,0 +1,141 @@
+@import './summary.css';
+@import './items.css';
+@import './overlays.css';
+
+:root {
+  font-family: 'Inter Variable', Arial, sans-serif;
+  font-synthesis: none;
+  color: #14131d;
+  background: white;
+  --ink: #14131d;
+  --muted: #56566d;
+  --subtle: #65647b;
+  --line: #dedee8;
+  --tint: #f3efff;
+  --accent: #6f38d9;
+  --violet: #6631cf;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --gutter: clamp(24px, 2.45vw, 40px);
+  --body: clamp(15px, 1.36vw, 20px);
+  --label: clamp(14px, 1.23vw, 18px);
+  --heading: clamp(26px, 2.32vw, 36px);
+}
+
+* { box-sizing: border-box }
+body, h1, h2, h3, p, ol, dl, dd { margin: 0 }
+body {
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.38;
+  letter-spacing: -.018em;
+  font-size: var(--body);
+}
+h1, h2, h3 { line-height: 1.2; text-wrap: balance }
+h2 { font-size: var(--heading); letter-spacing: -.04em; font-weight: 720 }
+button, a {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button { background: transparent; padding: 0; border: 0 }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+svg { flex-shrink: 0; display: block }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.container {
+  width: min(calc(100% - var(--gutter) * 2), 1416px);
+  margin-inline: auto;
+}
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 10px;
+  min-height: 42px;
+  transition: background-color .16s, color .16s, border-color .16s, transform .15s var(--ease);
+}
+.control:active { transform: scale(.975) }
+.topbar { border-bottom: 1px solid var(--line) }
+.topbar-inner, .heading, .brand {
+  display: flex;
+  align-items: center;
+}
+.topbar-inner { height: clamp(66px, 5.2vw, 78px); font-size: var(--label) }
+.brand {
+  gap: 8px;
+  font-size: clamp(20px, 1.8vw, 27px);
+  font-weight: 810;
+  letter-spacing: -.047em;
+  color: #0c0b12;
+}
+.brand img { width: 1.62em; margin-left: -.1em }
+.cabinet {
+  margin-left: clamp(20px, 2.3vw, 34px);
+  border-left: 1px solid #c5c5d3;
+  color: var(--muted);
+  padding-left: clamp(20px, 2.2vw, 32px);
+  font-size: var(--body);
+}
+.demo-trigger {
+  margin-left: auto;
+  padding: 0 15px;
+  border: 1px solid #d3d3de;
+  border-radius: 12px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px #18172508;
+}
+.demo-trigger > span::first-letter { text-transform: uppercase }
+.demo-trigger svg, .company svg { color: var(--muted) }
+.demo-trigger svg { transition: transform .18s var(--ease) }
+.demo-trigger[data-state="open"] svg { transform: rotate(180deg) }
+.company { margin-left: clamp(18px, 2.8vw, 42px); gap: 8px }
+.heading { gap: clamp(18px, 2.25vw, 34px); padding: clamp(26px, 2.47vw, 37px) 0 clamp(22px, 1.8vw, 27px) }
+h1 { font-size: clamp(32px, 2.96vw, 44px); font-weight: 740; letter-spacing: -.045em }
+.requisites { font-weight: 535; color: var(--violet); padding: 0 8px; margin-inline: -8px; gap: 8px }
+
+@media (hover: hover) and (pointer: fine) {
+  .demo-trigger:hover, .close:hover { background: #f6f6f9 }
+  .company:hover, .company:hover svg { color: var(--violet) }
+  .copy:hover, .requisites:hover { background: var(--tint) }
+  .download:hover { background: #602bc8 }
+  .filters button:hover { color: var(--ink) }
+  tbody tr:hover { background: #faf9ff }
+}
+@media (max-width: 880px) {
+  .cabinet { display: none }
+}
+@media (max-width: 720px) {
+  :root { --gutter: 19px; --heading: 23px; --body: 15px }
+  .topbar-inner { height: 62px }
+  .brand { gap: 5px }
+  .company { height: 42px; width: 42px; margin-inline: 5px -9px }
+  .company span, .company svg:last-child, .long-label { display: none }
+  .demo-trigger { padding: 0 12px; min-height: 38px; gap: 6px }
+  .heading { padding: 20px 0 17px; gap: 6px; justify-content: space-between; flex-wrap: wrap }
+  h1 { font-size: clamp(21px, 5.9vw, 28px) }
+  .requisites { font-size: 14px; gap: 4px; min-height: 35px }
+  .requisites svg { width: 18px }
+}
+@media (max-width: 370px) {
+  :root { --gutter: 14px }
+  .requisites { font-size: 13px }
+  .requisites svg { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+  .control:active { transform: none }
+}

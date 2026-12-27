@@ -1,0 +1,57 @@
+.scenario-menu, .details {
+  border-radius: 17px;
+  background: white;
+  box-shadow: 0 10px 40px #1d15361a, 0 2px 6px #1d153607;
+  font-size: 16px;
+  z-index: 3;
+}
+.scenario-menu {
+  border: 1px solid var(--line);
+  padding: 6px;
+  width: min(335px, 100vw - 28px);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: pop .18s var(--ease);
+}
+.scenario-menu[data-state="closed"] { animation: pop .12s ease reverse }
+.scenario-menu > div:first-child { padding: 9px 11px 6px; font-size: 13px; color: var(--subtle) }
+.scenario-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px;
+  border-radius: 11px;
+  outline: 0;
+  cursor: pointer;
+  font-weight: 565;
+  gap: 6px;
+}
+.scenario-item[data-highlighted] { background: #f5f4fa }
+.scenario-item[data-state="checked"] { color: var(--violet) }
+.scenario-item small { display: block; font-size: 13px; color: var(--muted); font-weight: 420; margin-top: 2px }
+.overlay { position: fixed; inset: 0; background: #100a254d; z-index: 2; animation: fade .18s ease }
+.overlay[data-state="closed"] { animation: fade .14s ease reverse }
+.details {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  padding: clamp(20px, 5vw, 30px);
+  width: min(440px, 100% - 32px);
+  max-height: 90dvh;
+  overflow: auto;
+  animation: pop .22s var(--ease);
+}
+.details[data-state="closed"] { animation: pop .14s ease reverse }
+.details h2 { font-size: 26px }
+.details p { color: var(--muted); font-size: 14px; margin-top: 6px }
+.details dl { margin: 22px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 17px 6px }
+.details dl div:not(:nth-child(2), :nth-child(3)) { grid-column: span 2 }
+.details dt { color: var(--subtle); font-size: 13px; margin-bottom: 2px }
+.details dd { font-weight: 550; overflow-wrap: anywhere }
+.close { position: absolute; top: 14px; right: 14px; width: 42px; color: var(--muted) }
+.copy { width: 100%; background: #f7f5ff; color: var(--violet); font-size: 15px; font-weight: 555; min-height: 46px }
+.copy svg { font-size: 20px }
+@keyframes pop {
+  from { opacity: 0; transform: scale(.967) translateY(-3px) }
+  to { opacity: 1; transform: none }
+}
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }

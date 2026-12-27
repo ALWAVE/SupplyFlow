@@ -1,0 +1,75 @@
+.items { padding-bottom: 60px }
+.items-head, .filters, .subtotal { display: flex; align-items: center }
+.items-head { justify-content: space-between; gap: 14px; margin: clamp(30px, 2.7vw, 41px) 0 17px }
+.items-head h2 span { color: var(--subtle); font-size: .83em; font-weight: 450; margin-left: 5px }
+.filters {
+  background: #f3f3f6;
+  border-radius: 12px;
+  padding: 3px;
+  isolation: isolate;
+  font-size: var(--label);
+  color: var(--muted);
+}
+.filters button {
+  position: relative;
+  min-height: clamp(34px, 2.7vw, 41px);
+  padding: 0 clamp(16px, 1.8vw, 27px);
+  min-width: clamp(68px, 6.7vw, 102px);
+  border-radius: 10px;
+  transition: color .16s ease;
+  white-space: nowrap;
+}
+.filters button[aria-pressed="true"] { color: var(--ink); font-weight: 600 }
+.selection { position: absolute; inset: 0; border-radius: inherit; background: white; z-index: -1;
+  box-shadow: 0 1px 5px #1a17432b, 0 0 1px #1a174333 }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; line-height: 1.3 }
+th, td { padding: clamp(10px, .65vw, 12px) 7px; border-bottom: 1px solid var(--line); font-weight: 440; text-wrap: pretty }
+thead th { color: var(--muted); font-weight: 580; font-size: var(--label); padding-block: 16px 19px }
+tr > :first-child { width: 23%; padding-left: 2px; padding-right: 1.35% }
+.supplier { width: 31%; padding-left: 4.65%; padding-right: 1.5%; position: relative }
+.pair-arrow { position: absolute; color: #8251ef; top: 50%; left: 1.5%; transform: translateY(-50%); font-size: 1.42em }
+.supplier small { font-size: .8em; color: var(--subtle); display: block; margin-top: 3px; letter-spacing: -.015em }
+.qty, .price, .line-total { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums }
+.qty { width: 7.5% }
+.price, .line-total { width: 10.5% }
+.shipping { width: 17.5%; text-align: center; padding-right: 0; padding-left: 1.8% }
+td.line-total { font-weight: 705 }
+.pending { display: inline-flex; gap: 7px; align-items: center; font-size: .93em; color: #8c510a; font-weight: 540 }
+.mobile-label { display: none }
+.subtotal { justify-content: flex-end; gap: 22px; padding: 24px 2px 0; color: var(--muted) }
+.subtotal strong { color: var(--ink); font-size: 1.28em; letter-spacing: -.04em }
+@media (max-width: 1030px) {
+  .items { font-size: 14px }
+  .shipping { padding-left: 1% }
+  .supplier { padding-left: 4% }
+}
+@media (max-width: 860px) {
+  .items { font-size: 15px }
+  .items-head { margin: 28px 0 17px; flex-wrap: wrap }
+  .filters button { min-height: 37px }
+  table, tbody { display: block }
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    row-gap: 13px;
+    border-top: 1px solid var(--line);
+    padding: 19px 0;
+  }
+  .items tbody tr > * { width: auto; border: 0; padding: 0; text-align: left }
+  tr > :first-child, .supplier, .shipping { grid-column: 1 / -1 }
+  tbody th { color: #4a495c }
+  tbody .supplier { font-weight: 600; font-size: 16px }
+  .supplier small { font-weight: 445; font-size: 13px }
+  .pair-arrow { display: none }
+  .mobile-label { display: block; color: var(--subtle); font-size: 13px; font-weight: 440; margin-bottom: 4px }
+  tr td.price { text-align: center }
+  tr td.line-total { text-align: right }
+  tr td.shipping { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 14px }
+  .shipping .mobile-label { margin-bottom: 0 }
+  .subtotal { border-top: 1px solid var(--line); justify-content: space-between; gap: 4px }
+}
+@media (max-width: 615px) {
+  .filters { width: 100%; font-size: clamp(13px, 3.55vw, 15px) }
+  .filters button { flex: 1 1 auto; min-width: 0; min-height: 38px; padding: 0 6px }
+}
