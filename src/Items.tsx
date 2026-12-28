@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Clock } from '@phosphor-icons/react'
+import { Clock } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { eta, money, positions, type Filter, type Line, type Snapshot } from './order'
 
@@ -12,7 +12,6 @@ function ProductRow({ line, received }: { line: Line; received: boolean }) {
         {clientName}
       </th>
       <td className="supplier">
-        <ArrowRight className="pair-arrow" aria-hidden />
         {offer ? <>
           <span className="mobile-label">Предложение поставщика</span>
           {offer.name}
@@ -38,7 +37,7 @@ export function Items({ view }: { view: Snapshot }) {
   const received = view.scenario === 'received'
   const filters = [
     { id: 'all', label: 'Все' },
-    { id: 'matched', label: 'Подобрано ' + view.matched.length },
+    { id: 'matched', label: (view.invoice ? 'В счёте ' : 'Подобрано ') + view.matched.length },
     { id: 'pending', label: 'В подборе ' + view.pending.length },
   ] as const
   return (
@@ -73,7 +72,7 @@ export function Items({ view }: { view: Snapshot }) {
       </table>
       {view.matched.length > 0 && filter !== 'pending' &&
         <div className="subtotal">
-          <span>Итого за {positions(view.matched.length)}</span>
+          <span>{view.invoice?.payment === 'paid' ? 'Оплачено' : 'Итого'} за {positions(view.matched.length)}</span>
           <strong>{money(view.total)}</strong>
         </div>}
     </section>

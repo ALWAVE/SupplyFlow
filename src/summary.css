@@ -46,19 +46,9 @@
 .steps li[aria-current] { color: var(--ink); font-weight: 660 }
 .steps svg { width: clamp(34px, 3.4vw, 51px); height: auto; color: var(--accent) }
 .steps [data-state="next"] svg { color: #818099; width: clamp(28px, 2.7vw, 40px) }
-.summary-copy { position: relative; max-width: 72%; z-index: 1 }
-.steps + .summary-copy { max-width: 94% }
+.summary-copy { max-width: 64ch }
 .summary-copy h2 { font-size: clamp(25px, 2.44vw, 37px); letter-spacing: -.041em; margin-bottom: 9px }
 .summary-copy p, .invoice p { color: #49485e; line-height: 1.5 }
-.fitting {
-  width: 34.5%;
-  height: auto;
-  position: absolute;
-  right: 0;
-  bottom: -11%;
-  pointer-events: none;
-  user-select: none;
-}
 .invoice {
   align-self: stretch;
   border-left: 1px solid #c6c0df;
@@ -68,6 +58,7 @@
   justify-content: flex-start;
   min-height: clamp(187px, 15.5vw, 232px);
 }
+.invoice-number { display: block; color: var(--muted); font-size: 13px; margin-top: 4px }
 .invoice-title, .payment { display: flex; align-items: center }
 .invoice-title { gap: clamp(10px, 1.7vw, 25px); flex-wrap: wrap }
 .invoice h3 { font-size: clamp(16px, 1.46vw, 22px); font-weight: 625; letter-spacing: -.025em }
@@ -112,8 +103,6 @@
   .steps { width: 100% }
   .progress { padding-top: 8px }
   .invoice { justify-content: center }
-  .fitting { bottom: 0; width: 31% }
-  .summary-copy { max-width: 73% }
   .invoice-title { gap: 10px }
 }
 @media (min-width: 901px) and (max-width: 985px) {
@@ -125,7 +114,6 @@
   .summary { grid-template-columns: 1fr; padding: 0 var(--pad) }
   .progress { padding: 20px 0; gap: 20px }
   .steps { max-width: 610px }
-  .fitting { width: 25%; max-height: 75%; object-fit: contain; right: 0 }
   .invoice { border-left: none; border-top: 1px solid #d5cdec; padding: 18px 0 20px; min-height: 0 }
   .invoice > div { display: grid; grid-template-columns: 1fr 44%; align-items: center; gap: 5px 12px }
   .invoice-title { flex-wrap: wrap }
@@ -153,9 +141,7 @@
   }
   .summary-copy { max-width: 100% }
   .summary-copy h2 { font-size: clamp(20px, 5.1vw, 25px); margin-bottom: 7px }
-  .summary-copy p { font-size: 14px; line-height: 1.46; max-width: 73% }
-  .steps + .summary-copy, .steps + .summary-copy p { max-width: none }
-  .fitting { width: 30%; max-height: 75px; object-position: right; bottom: 12px }
+  .summary-copy p { font-size: 14px; line-height: 1.46; max-width: none }
   .invoice > div { display: block }
   .invoice-title { gap: 12px; justify-content: space-between }
   .invoice .amount { font-size: 31px; margin: 5px 0 9px }

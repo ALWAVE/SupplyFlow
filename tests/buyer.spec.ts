@@ -8,6 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test('состав заявки, фильтры и исходный PDF без смены оплаты', async ({ page }) => {
   const rows = page.locator('tbody tr')
+  await expect(page.locator('.invoice-number')).toHaveText('№ DEMO-853933')
   await expect(rows).toHaveCount(10)
   await expect(page.locator('.amount')).toHaveText('131 786 ₽')
   await expect(rows.first()).toContainText('Труба НПВХ')
@@ -18,7 +19,7 @@ test('состав заявки, фильтры и исходный PDF без �
   await expect(rows).toContainText('Тройник DN160/110 45°')
   await expect(rows.locator('.line-total')).toContainText('—')
   await expect(rows).not.toContainText('₽')
-  await page.getByRole('button', { name: 'Подобрано 9' }).click()
+  await page.getByRole('button', { name: 'В счёте 9' }).click()
   await expect(rows).toHaveCount(9)
   await page.getByRole('button', { name: 'Все', exact: true }).click()
   await expect(rows).toHaveCount(10)
@@ -102,6 +103,9 @@ test('полный счёт остаётся тем же после подтве
     expect(file.suggestedFilename()).toBe('invoice-complete.pdf')
     expect(readFileSync(await file.path()).equals(readFileSync('public/materials/invoice-complete.pdf'))).toBe(true)
     await expect(page.locator('.payment')).toHaveText(status)
+    await expect(page.locator('.invoice-number')).toHaveText('№ DEMO-853933-02')
+    await expect(page.locator('.summary-copy')).toContainText('5 920 ₽')
+    if (status === 'Оплачен') await expect(page.locator('.subtotal')).toContainText('Оплачено за 10 позиций')
   }
   await page.reload()
   await expect(page.locator('.amount')).toHaveText('131 786 ₽')

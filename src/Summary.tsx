@@ -34,11 +34,14 @@ function Invoice({ view }: { view: Snapshot }) {
   }
   return (
     <>
-      <div className="invoice-title">
-        <h3>Счёт за {positions(matched.length)}</h3>
-        <span className="payment" data-payment={invoice.payment}><DotOutline weight="fill" aria-hidden />
-          {invoice.payment === 'unpaid' ? 'Не оплачен' : invoice.payment === 'paid' ? 'Оплачен' : 'Уточняем оплату'}
-        </span>
+      <div>
+        <div className="invoice-title">
+          <h3>Счёт за {positions(matched.length)}</h3>
+          <span className="payment" data-payment={invoice.payment}><DotOutline weight="fill" aria-hidden />
+            {invoice.payment === 'unpaid' ? 'Не оплачен' : invoice.payment === 'paid' ? 'Оплачен' : 'Уточняем оплату'}
+          </span>
+        </div>
+        <span className="invoice-number">№ {invoice.number}</span>
       </div>
       <strong className="amount">{money(total)}</strong>
       <Download invoice={invoice} />
@@ -48,23 +51,24 @@ function Invoice({ view }: { view: Snapshot }) {
 
 export function Summary({ view }: { view: Snapshot }) {
   const received = view.scenario === 'received'
-  const { complete, pending, matched, lines } = view
-  const title = received ? 'Заявка получена' : complete ? 'Все товары подобраны'
+  const { complete, pending, matched, lines, extra } = view
+  const paid = view.invoice?.payment === 'paid'
+  const title = paid ? 'Все позиции оплачены' : received ? 'Заявка получена' : complete ? 'Все товары подобраны'
     : 'Подобрано ' + matched.length + ' из ' + positions(lines.length)
-  const next = view.invoice?.payment === 'paid' ? 'Оплата подтверждена. Далее — отгрузка.'
-    : 'Проверьте товары и полный счёт.'
   return (
     <section className="summary" aria-label="Обработка заявки">
       <div className="progress">
         <Progress active={received ? 0 : complete ? 2 : 1} />
-        {view.invoice && <motion.img className="fitting" src="./fitting.webp" width="800" height="533" alt=""
-          initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.23 }} />}
         <div className="summary-copy" aria-live="polite" aria-atomic="true">
           <motion.div key={view.scenario} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
             <h2>{title}</h2>
             {received ? <p>Проверяем список товаров. Затем начнём подбор. От вас пока ничего не требуется.</p>
-              : complete ? <p><strong>Демо</strong> · {matched.length} из {lines.length}. {next} <br />Последняя позиция — учебный пример.</p>
-              : pending.length === 1 ? <p>Ищем {pending[0].clientName.replace(/^./u, letter => letter.toLowerCase())}. В счёт пока не входит. <br />Итог может измениться. Действий не требуется.</p>
+              : complete ? <p>
+                {paid ? 'Поставщик получил оплату по полному счёту и готовит товары к отгрузке.'
+                  : 'Новый счёт заменяет предыдущий за ' + positions(matched.length - 1) + '. Проверьте сумму.'}
+                {extra && <> <br />В демо к счёту добавили тройники ({extra.quantity} {extra.unit}) на {money(extra.offer.amount)}.</>}
+              </p>
+              : pending.length === 1 ? <p>В счёт вошли только подобранные товары. <br />Ещё подбираем {pending[0].clientName.replace(/^./u, letter => letter.toLowerCase())}. Итог заявки может измениться. Пока ничего делать не нужно.</p>
               : <p>Осталось подобрать {positions(pending.length)}. Можно сверить уже подобранные товары.</p>}
           </motion.div>
         </div>

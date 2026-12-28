@@ -45,7 +45,8 @@ export function snapshot(scenario: Scenario) {
   const invoice = complete
     ? { ...completion.invoice, payment: scenario === 'paid' ? 'paid' : 'unpaid' }
     : scenario === 'invoice' ? { ...data.invoice, payment: data.paymentStatus } : null
-  return { scenario, lines, pending, matched, total, invoice, complete }
+  const extra = complete ? matched.find(line => line.id === completion.itemId) : undefined
+  return { scenario, lines, pending, matched, total, invoice, complete, extra }
 }
 
 export type Snapshot = ReturnType<typeof snapshot>
