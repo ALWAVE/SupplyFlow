@@ -57,3 +57,35 @@
   to { opacity: 1; transform: none }
 }
 @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+.demo-count { color: var(--violet); font-variant-numeric: tabular-nums; font-size: .9em }
+.demo-nav { border-top: 1px solid var(--line); display: flex; gap: 6px; margin-top: 5px; padding-top: 6px }
+.demo-nav [role="menuitem"] {
+  flex: 1; display: flex; justify-content: center; align-items: center; gap: 5px;
+  cursor: pointer; min-height: 42px; border-radius: 10px; outline: none;
+  color: var(--violet); font-size: 15px; font-weight: 550;
+}
+.demo-nav [data-disabled] { color: #9997aa; cursor: default }
+.demo-nav [data-highlighted] { background: var(--tint) }
+.details.history {
+  inset: 0 0 0 auto; translate: none; width: min(415px, 100vw);
+  max-height: none; border-radius: 18px 0 0 18px; animation: drawer .23s var(--ease);
+}
+.details.history[data-state="closed"] { animation: drawer .16s ease-in reverse }
+.history h2 { font-size: 23px; margin-right: 32px }
+.history ol { list-style: none; padding: 0; margin-top: 30px }
+.history li { position: relative; padding: 0 0 26px 28px }
+.history li::before {
+  content: ''; position: absolute; top: 6px; left: 3px; width: 10px; height: 10px;
+  background: #bfb4dd; border-radius: 50%;
+}
+.history li:first-child::before { background: var(--accent); box-shadow: 0 0 0 4px var(--tint) }
+.history li:not(:last-child)::after {
+  content: ''; position: absolute; left: 7px; top: 20px; bottom: -2px; border-left: 2px solid var(--line);
+}
+.history strong { font-weight: 610 }
+.history li p { margin-top: 3px }
+@keyframes drawer { from { transform: translateX(100%) } to { transform: none } }
+@media (max-width: 370px) {
+  .topbar-inner .demo-trigger { padding: 0 7px; gap: 4px }
+  .topbar-inner .brand { font-size: 18px }
+}

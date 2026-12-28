@@ -9,12 +9,11 @@
   overflow: hidden;
 }
 .progress {
-  padding: clamp(13px, 1.45vw, 22px) var(--pad) 8px;
+  padding: 3px var(--pad) 0;
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(22px, 2.3vw, 34px);
+  gap: 0;
 }
 .steps {
   display: flex;
@@ -23,7 +22,8 @@
   list-style: none;
   font-size: var(--label);
   letter-spacing: -.023em;
-  width: 91%;
+  width: 100%;
+  margin-bottom: clamp(17px, 1.7vw, 24px);
   position: relative;
   z-index: 1;
 }
@@ -44,8 +44,8 @@
 }
 .steps li[data-state="done"]::after { border-top: 3px solid var(--accent) }
 .steps li[aria-current] { color: var(--ink); font-weight: 660 }
-.steps svg { width: clamp(34px, 3.4vw, 51px); height: auto; color: var(--accent) }
-.steps [data-state="next"] svg { color: #818099; width: clamp(28px, 2.7vw, 40px) }
+.steps svg { width: clamp(29px, 2.6vw, 38px); height: auto; color: var(--accent) }
+.steps [data-state="next"] svg { color: #818099; width: clamp(25px, 2.2vw, 32px) }
 .summary-copy { max-width: 64ch }
 .summary-copy h2 { font-size: clamp(25px, 2.44vw, 37px); letter-spacing: -.041em; margin-bottom: 9px }
 .summary-copy p, .invoice p { color: #49485e; line-height: 1.5 }
@@ -55,7 +55,7 @@
   padding: 0 var(--pad) 0 calc(var(--pad) * 1.09);
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: center;
   min-height: clamp(187px, 15.5vw, 232px);
 }
 .invoice-number { display: block; color: var(--muted); font-size: 13px; margin-top: 4px }
@@ -112,7 +112,7 @@
 }
 @media (max-width: 900px) {
   .summary { grid-template-columns: 1fr; padding: 0 var(--pad) }
-  .progress { padding: 20px 0; gap: 20px }
+  .progress { padding: 20px 0 10px }
   .steps { max-width: 610px }
   .invoice { border-left: none; border-top: 1px solid #d5cdec; padding: 18px 0 20px; min-height: 0 }
   .invoice > div { display: grid; grid-template-columns: 1fr 44%; align-items: center; gap: 5px 12px }
@@ -130,8 +130,8 @@
 }
 @media (max-width: 720px) {
   .summary { --pad: 17px; margin-inline: -5px; border-radius: 16px }
-  .progress { padding: 13px 0; gap: 12px }
-  .steps { align-items: flex-start; font-size: 13px; line-height: 1.2 }
+  .progress { padding: 14px 0 4px }
+  .steps { align-items: flex-start; font-size: clamp(12px, 3.4vw, 14px); margin-bottom: 14px; line-height: 1.2 }
   .steps li { flex: 1; flex-direction: column; white-space: normal; text-align: center; position: relative }
   .steps span { max-width: min(100%, 11ch); text-wrap: balance; overflow-wrap: anywhere }
   .steps li svg, .steps li[data-state="next"] svg { width: 28px; height: 28px }
@@ -170,4 +170,21 @@
   .summary-copy br { display: none }
   .summary-copy h2 { margin-bottom: 5px }
   .steps li { min-width: 0 }
+}
+.summary-copy .next-action { color: var(--ink); font-weight: 570; margin-top: 6px }
+.progress .history-link {
+  align-self: flex-start; margin: 4px -6px -5px; padding: 0 6px;
+  color: var(--violet); font-size: var(--label); font-weight: 550; gap: 6px;
+}
+.history-link:hover { background: #e9e1fe }
+.breakdown { color: var(--muted); font-size: 14px; margin: -5px 0 14px; font-variant-numeric: tabular-nums }
+.breakdown div { display: flex; justify-content: space-between; gap: 6px }
+.breakdown div + div { margin-top: 4px }
+.breakdown dd { color: var(--ink); font-weight: 560 }
+@media (min-width: 721px) and (max-width: 900px) {
+  .breakdown { grid-column: 1; grid-row: 3; margin: 0 32px 0 0 }
+}
+@media (max-width: 370px) {
+  .steps { font-size: 11.5px }
+  .breakdown { font-size: 13px }
 }

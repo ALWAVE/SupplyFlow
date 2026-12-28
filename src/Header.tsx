@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Buildings, CaretDown, Check, Copy, FileText, X } from '@phosphor-icons/react'
+import { CaretLeft, CaretRight, Buildings, CaretDown, Check, Copy, FileText, X } from '@phosphor-icons/react'
 import { order, scenarioIds, scenarioLabel, snapshot, type Scenario } from './order'
 
 const scenarios = scenarioIds.map(id => {
@@ -12,15 +12,17 @@ const scenarios = scenarioIds.map(id => {
 type HeaderProps = { scenario: Scenario; onSelect: (value: Scenario) => void }
 
 function ScenarioMenu({ scenario, onSelect }: HeaderProps) {
+  const index = scenarioIds.indexOf(scenario)
   return (
     <Menu.Root modal={false}>
-      <Menu.Trigger className="demo-trigger control" aria-label="Сценарий демо">
-        <span><span className="long-label">Сценарий </span>демо</span>
+      <Menu.Trigger className="demo-trigger control" aria-label={`Демо-режим, сценарий ${index + 1} из ${scenarios.length}`}>
+        <span>Демо<span className="long-label">-режим</span></span>
+        <span className="demo-count">{index + 1}/{scenarios.length}</span>
         <CaretDown size={16} weight="bold" aria-hidden />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content className="scenario-menu" align="end" sideOffset={9} collisionPadding={14}>
-          <Menu.Label>Сценарий демо</Menu.Label>
+          <Menu.Label>Сценарии демонстрации</Menu.Label>
           <Menu.RadioGroup value={scenario} onValueChange={value => onSelect(value as Scenario)}>
             {scenarios.map(({ id, name, detail }) => (
               <Menu.RadioItem key={id} value={id} className="scenario-item">
@@ -29,6 +31,14 @@ function ScenarioMenu({ scenario, onSelect }: HeaderProps) {
               </Menu.RadioItem>
             ))}
           </Menu.RadioGroup>
+          <div className="demo-nav">
+            <Menu.Item disabled={index === 0} onSelect={() => onSelect(scenarioIds[index - 1])}>
+              <CaretLeft aria-hidden />Назад
+            </Menu.Item>
+            <Menu.Item disabled={index === scenarios.length - 1} onSelect={() => onSelect(scenarioIds[index + 1])}>
+              Далее<CaretRight aria-hidden />
+            </Menu.Item>
+          </div>
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { parse } from 'csv-parse/sync'
 import { describe, expect, it } from 'vitest'
-import { eta, money, order, snapshot } from '../src/order'
+import { eta, historyFor, money, order, scenarioIds, snapshot, stages } from '../src/order'
 
 describe('Заявка 853933', () => {
   it('сверяет каждое поле товарных позиций с независимым CSV', () => {
@@ -57,4 +57,15 @@ it('итоговый счёт привязан к полному предлож�
   expect(paid.total).toBe(full.total)
   expect(snapshot('invoice').lines.at(-1)?.offer).toBeNull()
   expect(snapshot('invoice').invoice?.payment).toBe('unpaid')
+})
+
+it('пять демосценариев показывают четыре этапа и только свершившиеся события', () => {
+  const views = scenarioIds.map(snapshot)
+  expect(views.map(view => view.stage)).toEqual([...stages, 'complete'])
+  const histories = views.map(historyFor)
+  expect(histories.map(events => events.length)).toEqual([1, 2, 3, 5, 6])
+  histories.slice(1).forEach((events, index) => {
+    expect(events.slice(-histories[index].length)).toEqual(histories[index])
+  })
+  expect(views[3].total - views[2].total).toBe(views[3].extra?.offer.amount)
 })

@@ -1,13 +1,14 @@
+import { History } from './History'
 import { Download } from './Download'
 import { motion } from 'motion/react'
 import { CheckCircle, Circle, RadioButton, DotOutline } from '@phosphor-icons/react'
-import { money, positions, type Snapshot } from './order'
+import { money, positions, stages, type Snapshot } from './order'
 
 function Progress({ active }: { active: number }) {
   return (
     <ol className="steps" aria-label="Этапы обработки">
-      {['Получена', 'Подбор товаров', 'Подбор завершён'].map((step, index) => {
-        const Icon = index < active || active === 2 ? CheckCircle : index === active ? RadioButton : Circle
+      {['Получена', 'Подбор', 'Часть готова', 'Готово'].map((step, index) => {
+        const Icon = index < active || active === stages.length - 1 ? CheckCircle : index === active ? RadioButton : Circle
         return (
           <li key={step} data-state={index < active ? 'done' : index === active ? 'current' : 'next'}
             aria-current={index === active ? 'step' : undefined}>
@@ -21,7 +22,7 @@ function Progress({ active }: { active: number }) {
 }
 
 function Invoice({ view }: { view: Snapshot }) {
-  const { invoice, matched, total } = view
+  const { invoice, matched, total, extra } = view
   if (!invoice) {
     return (
       <div className="no-invoice">
@@ -44,34 +45,47 @@ function Invoice({ view }: { view: Snapshot }) {
         <span className="invoice-number">№ {invoice.number}</span>
       </div>
       <strong className="amount">{money(total)}</strong>
+      {extra && <dl className="breakdown" aria-label="Изменение суммы">
+        <div><dt>Ранее за {positions(matched.length - 1)}</dt><dd>{money(total - extra.offer.amount)}</dd></div>
+        <div><dt>Тройники, {extra.quantity} {extra.unit}</dt><dd>+{money(extra.offer.amount)}</dd></div>
+      </dl>}
       <Download invoice={invoice} />
     </>
   )
 }
 
+function guidance(view: Snapshot) {
+  const count = 'Подобрано ' + view.matched.length + ' из ' + positions(view.lines.length)
+  switch (view.stage) {
+    case 'received':
+      return ['Заявка получена', 'Проверяем список товаров. Затем уточним цены и сроки отгрузки.', 'От вас пока ничего не требуется.']
+    case 'matching':
+      return [count, 'Уточняем цены и сроки ещё для ' + view.pending.length + ' позиций. Затем подготовим счёт.', 'Можно сверить подобранные товары.']
+    case 'invoice':
+      return [count, 'В счёт пока не входит ' + view.pending[0].clientName.replace(/^./u, letter => letter.toLowerCase()) +
+        '. Когда подберём товар, итог заявки может измениться.', 'Можно скачать счёт или дождаться полного подбора.']
+    case 'complete':
+      return view.invoice?.payment === 'paid'
+        ? ['Все позиции оплачены', 'Поставщик получил оплату по полному счёту и готовит товары к отгрузке.', 'Дождитесь отгрузки. Повторная оплата не нужна.']
+        : ['Все товары подобраны', 'Добавили тройники. Новый счёт заменяет предыдущий за ' +
+          positions(view.matched.length - 1) + '.', 'Сверьте итог и скачайте новый счёт.']
+  }
+}
+
 export function Summary({ view }: { view: Snapshot }) {
-  const received = view.scenario === 'received'
-  const { complete, pending, matched, lines, extra } = view
-  const paid = view.invoice?.payment === 'paid'
-  const title = paid ? 'Все позиции оплачены' : received ? 'Заявка получена' : complete ? 'Все товары подобраны'
-    : 'Подобрано ' + matched.length + ' из ' + positions(lines.length)
+  const [title, detail, action] = guidance(view)
   return (
     <section className="summary" aria-label="Обработка заявки">
       <div className="progress">
-        <Progress active={received ? 0 : complete ? 2 : 1} />
+        <Progress active={stages.indexOf(view.stage)} />
         <div className="summary-copy" aria-live="polite" aria-atomic="true">
           <motion.div key={view.scenario} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
             <h2>{title}</h2>
-            {received ? <p>Проверяем список товаров. Затем начнём подбор. От вас пока ничего не требуется.</p>
-              : complete ? <p>
-                {paid ? 'Поставщик получил оплату по полному счёту и готовит товары к отгрузке.'
-                  : 'Новый счёт заменяет предыдущий за ' + positions(matched.length - 1) + '. Проверьте сумму.'}
-                {extra && <> <br />В демо к счёту добавили тройники ({extra.quantity} {extra.unit}) на {money(extra.offer.amount)}.</>}
-              </p>
-              : pending.length === 1 ? <p>В счёт вошли только подобранные товары. <br />Ещё подбираем {pending[0].clientName.replace(/^./u, letter => letter.toLowerCase())}. Итог заявки может измениться. Пока ничего делать не нужно.</p>
-              : <p>Осталось подобрать {positions(pending.length)}. Можно сверить уже подобранные товары.</p>}
+            <p>{detail}</p>
+            <p className="next-action">{action}</p>
           </motion.div>
         </div>
+        <History view={view} />
       </div>
       <div className="invoice">
         <motion.div key={view.scenario} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

@@ -33,7 +33,7 @@ test('состав заявки, фильтры и исходный PDF без �
 })
 
 test('смена этапа сбрасывает фильтр, исключает чужой счёт и обновляет суммы', async ({ page }) => {
-  const trigger = page.getByRole('button', { name: 'Сценарий демо' })
+  const trigger = page.getByRole('button', { name: /Демо-режим/ })
   async function choose(name: RegExp) {
     await trigger.click()
     await page.getByRole('menuitemradio', { name }).click()
@@ -48,7 +48,7 @@ test('смена этапа сбрасывает фильтр, исключае�
   await expect(page.locator('.amount')).toHaveText('65 844 ₽')
   await expect(page.getByRole('button', { name: /Скачать счёт/ })).toHaveCount(0)
   await expect(page.locator('.pending')).toHaveCount(3)
-  await choose(/Счёт за 9 позиций/)
+  await choose(/Частичное предложение/)
   await expect(page.getByRole('button', { name: /Скачать счёт/ })).toBeVisible()
   await expect(page.locator('.pending')).toHaveCount(1)
 })
@@ -88,11 +88,11 @@ test('без горизонтальной прокрутки и обрезанн
 })
 
 test('полный счёт остаётся тем же после подтверждения оплаты', async ({ page }) => {
-  for (const [title, status] of [['Подбор завершён', 'Не оплачен'], ['Оплата подтверждена', 'Оплачен']]) {
-    await page.getByRole('button', { name: 'Сценарий демо' }).click()
+  for (const [title, status] of [['Предложение готово', 'Не оплачен'], ['Оплата подтверждена', 'Оплачен']]) {
+    await page.getByRole('button', { name: /Демо-режим/ }).click()
     await page.getByRole('menuitemradio', { name: new RegExp(title) }).click()
     await expect(page.getByRole('menu')).toHaveCount(0)
-    await expect(page.locator('.steps [aria-current]')).toHaveText('Подбор завершён')
+    await expect(page.locator('.steps [aria-current]')).toHaveText('Готово')
     await expect(page.locator('.amount')).toHaveText('137 706 ₽')
     await expect(page.locator('.pending')).toHaveCount(0)
     await expect(page.locator('tbody tr').last()).toContainText('5 920 ₽')
@@ -104,7 +104,7 @@ test('полный счёт остаётся тем же после подтве
     expect(readFileSync(await file.path()).equals(readFileSync('public/materials/invoice-complete.pdf'))).toBe(true)
     await expect(page.locator('.payment')).toHaveText(status)
     await expect(page.locator('.invoice-number')).toHaveText('№ DEMO-853933-02')
-    await expect(page.locator('.summary-copy')).toContainText('5 920 ₽')
+    await expect(page.locator('.breakdown')).toContainText('+5 920 ₽')
     if (status === 'Оплачен') await expect(page.locator('.subtotal')).toContainText('Оплачено за 10 позиций')
   }
   await page.reload()
@@ -143,7 +143,7 @@ test('повторное нажатие и смена сценария при м
   await expect(button).toHaveAttribute('aria-disabled', 'true')
   await button.dispatchEvent('click')
   await expect.poll(() => count).toBe(1)
-  await page.getByRole('button', { name: 'Сценарий демо' }).click()
+  await page.getByRole('button', { name: /Демо-режим/ }).click()
   const abort = page.waitForEvent('requestfailed', r => r.url().endsWith('invoice-demo.pdf'))
   await page.getByRole('menuitemradio', { name: /Заявка получена/ }).click()
   release()
@@ -154,8 +154,8 @@ test('повторное нажатие и смена сценария при м
 
 test('все этапы на узких экранах и границах адаптивной сетки', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const name of [/Заявка получена/, /Подбор товаров/, /Счёт за 9/, /Подбор завершён/, /Оплата подтверждена/]) {
-    await page.getByRole('button', { name: 'Сценарий демо' }).click()
+  for (const name of [/Заявка получена/, /Подбор товаров/, /Частичное предложение/, /Предложение готово/, /Оплата подтверждена/]) {
+    await page.getByRole('button', { name: /Демо-режим/ }).click()
     await page.getByRole('menuitemradio', { name }).click()
     await expect(page.getByRole('menu')).toHaveCount(0)
     for (const width of [320, 375, 640, 720, 721, 860, 861, 900, 901]) {
@@ -167,4 +167,39 @@ test('все этапы на узких экранах и границах ад�
       }), { message: name + ' ' + width, timeout: 2000 }).toEqual([])
     }
   }
+})
+
+test('демо по шагам и история без будущих событий', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: /Демо-режим/ })
+  const history = page.getByRole('button', { name: 'История заявки' })
+  const dialog = page.getByRole('dialog', { name: 'История заявки' })
+  const forward = page.getByRole('menuitem', { name: 'Далее' })
+  const back = page.getByRole('menuitem', { name: 'Назад' })
+  await expect(trigger).toHaveAccessibleName(/3 из 5/)
+  await expect(page.locator('.steps li')).toHaveCount(4)
+  await expect(page.locator('.steps [aria-current]')).toHaveText('Часть готова')
+  await history.click()
+  await expect(dialog.locator('li')).toHaveCount(3)
+  await expect(dialog).not.toContainText('137 706')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(history).toBeFocused()
+  for (const step of [4, 5]) {
+    await trigger.click()
+    await forward.click()
+    await expect(trigger).toHaveAccessibleName(new RegExp(step + ' из 5'))
+    await expect(page.locator('.steps [aria-current]')).toHaveText('Готово')
+    await expect(page.locator('.breakdown dd')).toHaveText(['131 786 ₽', '+5 920 ₽'])
+  }
+  await history.click()
+  await expect(dialog.locator('li').first()).toContainText('Оплата подтверждена')
+  await page.getByRole('button', { name: 'Закрыть историю' }).click()
+  await trigger.click()
+  await expect(forward).toBeDisabled()
+  await back.click()
+  await expect(page.locator('.payment')).toHaveText('Не оплачен')
+  await trigger.click()
+  await page.getByRole('menuitemradio', { name: /Заявка получена/ }).click()
+  await trigger.click()
+  await expect(back).toBeDisabled()
 })

@@ -23,7 +23,8 @@ export type Line = Pick<Item, 'id' | 'clientName' | 'unit' | 'quantity'> & {
 // В ранних сценариях скрываем ещё не подобранные товары вместе с их ценами.
 // Два финальных сценария используют отдельный набор учебных данных.
 export function snapshot(scenario: Scenario) {
-  const complete = scenario === 'complete' || scenario === 'paid'
+  const stage = scenario === 'paid' ? 'complete' : scenario
+  const complete = stage === 'complete'
   const limit = scenario === 'received' ? 0 : scenario === 'matching' ? 7 : data.items.length
   const lines: Line[] = data.items.map((item, index) => {
     const { id, clientName, quantity, unit } = item
@@ -46,7 +47,7 @@ export function snapshot(scenario: Scenario) {
     ? { ...completion.invoice, payment: scenario === 'paid' ? 'paid' : 'unpaid' }
     : scenario === 'invoice' ? { ...data.invoice, payment: data.paymentStatus } : null
   const extra = complete ? matched.find(line => line.id === completion.itemId) : undefined
-  return { scenario, lines, pending, matched, total, invoice, complete, extra }
+  return { scenario, stage, lines, pending, matched, total, invoice, complete, extra }
 }
 
 export type Snapshot = ReturnType<typeof snapshot>
@@ -68,14 +69,40 @@ export function positions(n: number) {
   return n + ' ' + (form === 'one' ? 'позицию' : form === 'few' ? 'позиции' : 'позиций')
 }
 
+export const stages = ['received', 'matching', 'invoice', 'complete'] as const
+const labels = {
+  received: 'Заявка получена',
+  matching: 'Подбор товаров',
+  invoice: 'Частичное предложение',
+  complete: 'Предложение готово',
+  paid: 'Оплата подтверждена',
+}
+
 export function scenarioLabel(view: Snapshot) {
-  const { matched, lines, pending, scenario } = view
-  const progress = 'Подобрано ' + matched.length + ' из ' + lines.length
-  switch (scenario) {
-    case 'received': return ['Заявка получена', 'Проверяем список товаров']
-    case 'matching': return ['Подбор товаров', progress + ', счёт готовится']
-    case 'invoice': return ['Счёт за ' + positions(matched.length), 'В подборе ещё ' + pending.length]
-    case 'complete': return ['Подбор завершён', 'Демо · Счёт за ' + positions(matched.length)]
-    case 'paid': return ['Оплата подтверждена', 'Демо · Оплата полного счёта']
+  const count = view.matched.length + ' из ' + view.lines.length
+  return [labels[view.scenario], count + (view.matched.length ? ' · ' + money(view.total) : ' · Проверяем заявку')]
+}
+
+// События демо упорядочены по сценарию. В исходных данных нет времени операций.
+export function historyFor(view: Snapshot) {
+  const events = [
+    { title: labels.received, detail: 'В заявке ' + positions(view.lines.length) },
+  ]
+  if (view.stage !== 'received') {
+    const start = snapshot('matching')
+    events.push({ title: 'Начали подбор', detail: 'Подобрали первые ' + positions(start.matched.length) })
   }
+  if (view.stage === 'invoice' || view.complete) {
+    const first = snapshot('invoice')
+    events.push({ title: 'Выставили счёт за ' + positions(first.matched.length),
+      detail: '№ ' + first.invoice?.number + ' · ' + money(first.total) })
+  }
+  if (view.extra && view.invoice) {
+    events.push({ title: 'Добавили тройники', detail: view.extra.quantity + ' ' + view.extra.unit + ' · +' + money(view.extra.offer.amount) })
+    events.push({ title: 'Заменили счёт на полный', detail: '№ ' + view.invoice.number + ' · ' + money(view.total) })
+    if (view.invoice.payment === 'paid') {
+      events.push({ title: labels.paid, detail: 'Получили ' + money(view.total) + ' по счёту № ' + view.invoice.number })
+    }
+  }
+  return events.reverse()
 }
