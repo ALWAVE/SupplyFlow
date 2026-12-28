@@ -1,7 +1,7 @@
 import { History } from './History'
 import { Download } from './Download'
 import { motion } from 'motion/react'
-import { CheckCircle, Circle, RadioButton, DotOutline } from '@phosphor-icons/react'
+import { Truck, CheckCircle, Circle, RadioButton, DotOutline } from '@phosphor-icons/react'
 import { money, positions, stages, type Snapshot } from './order'
 
 function Progress({ active }: { active: number }) {
@@ -55,6 +55,14 @@ function Invoice({ view }: { view: Snapshot }) {
 }
 
 function guidance(view: Snapshot) {
+  if (view.delivery?.status === 'shipped') {
+    return ['Товары отгружены', 'Передали перевозчику все ' + positions(view.lines.length) + '.',
+      'Курьер приедет ' + view.delivery.window + '.']
+  }
+  if (view.delivery?.status === 'delivered') {
+    return ['Заказ получен', 'Все ' + positions(view.lines.length) + ' доставлены. Счёт оплачен полностью.',
+      'От вас больше ничего не требуется.']
+  }
   const count = 'Подобрано ' + view.matched.length + ' из ' + positions(view.lines.length)
   switch (view.stage) {
     case 'received':
@@ -74,15 +82,17 @@ function guidance(view: Snapshot) {
 
 export function Summary({ view }: { view: Snapshot }) {
   const [title, detail, action] = guidance(view)
+  const DeliveryIcon = view.delivery?.status === 'delivered' ? CheckCircle : Truck
   return (
-    <section className="summary" aria-label="Обработка заявки">
+    <section className="summary" data-delivery={view.delivery?.status} aria-label="Обработка заявки">
       <div className="progress">
         <Progress active={stages.indexOf(view.stage)} />
         <div className="summary-copy" aria-live="polite" aria-atomic="true">
           <motion.div key={view.scenario} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
-            <h2>{title}</h2>
+            <h2>{view.delivery && <DeliveryIcon weight="fill" aria-hidden />}{title}</h2>
             <p>{detail}</p>
             <p className="next-action">{action}</p>
+            {view.delivery?.status === 'shipped' && <small>Время доставки указано для примера.</small>}
           </motion.div>
         </div>
         <History view={view} />

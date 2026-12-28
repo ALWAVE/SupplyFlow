@@ -59,11 +59,11 @@ it('итоговый счёт привязан к полному предлож�
   expect(snapshot('invoice').invoice?.payment).toBe('unpaid')
 })
 
-it('пять демосценариев показывают четыре этапа и только свершившиеся события', () => {
+it('семь демосценариев показывают четыре этапа и только свершившиеся события', () => {
   const views = scenarioIds.map(snapshot)
-  expect(views.map(view => view.stage)).toEqual([...stages, 'complete'])
+  expect(views.map(view => view.stage)).toEqual([...stages, 'complete', 'complete', 'complete'])
   const histories = views.map(historyFor)
-  expect(histories.map(events => events.length)).toEqual([1, 2, 3, 5, 6])
+  expect(histories.map(events => events.length)).toEqual([1, 2, 3, 5, 6, 7, 8])
   histories.slice(1).forEach((events, index) => {
     expect(events.slice(-histories[index].length)).toEqual(histories[index])
   })

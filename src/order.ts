@@ -3,7 +3,7 @@ import data from './data/order.json'
 import completion from './data/completion.json'
 
 export const order = data
-export const scenarioIds = ['received', 'matching', 'invoice', 'complete', 'paid'] as const
+export const scenarioIds = ['received', 'matching', 'invoice', 'complete', 'paid', 'shipped', 'delivered'] as const
 export type Scenario = typeof scenarioIds[number]
 export type Filter = 'all' | 'matched' | 'pending'
 
@@ -21,9 +21,12 @@ export type Line = Pick<Item, 'id' | 'clientName' | 'unit' | 'quantity'> & {
 }
 
 // В ранних сценариях скрываем ещё не подобранные товары вместе с их ценами.
-// Два финальных сценария используют отдельный набор учебных данных.
+// Сценарии полного предложения используют отдельный набор учебных данных.
 export function snapshot(scenario: Scenario) {
-  const stage = scenario === 'paid' ? 'complete' : scenario
+  const delivery = scenario === 'shipped' || scenario === 'delivered'
+    ? { status: scenario, window: completion.deliveryWindow } as const : null
+  const paid = scenario === 'paid' || scenario === 'shipped' || scenario === 'delivered'
+  const stage = paid ? 'complete' : scenario
   const complete = stage === 'complete'
   const limit = scenario === 'received' ? 0 : scenario === 'matching' ? 7 : data.items.length
   const lines: Line[] = data.items.map((item, index) => {
@@ -44,10 +47,10 @@ export function snapshot(scenario: Scenario) {
   const pending = lines.filter(line => line.offer === null)
   const total = matched.reduce((sum, line) => sum + line.offer.amount, 0)
   const invoice = complete
-    ? { ...completion.invoice, payment: scenario === 'paid' ? 'paid' : 'unpaid' }
+    ? { ...completion.invoice, payment: paid ? 'paid' : 'unpaid' }
     : scenario === 'invoice' ? { ...data.invoice, payment: data.paymentStatus } : null
   const extra = complete ? matched.find(line => line.id === completion.itemId) : undefined
-  return { scenario, stage, lines, pending, matched, total, invoice, complete, extra }
+  return { scenario, stage, lines, pending, matched, total, invoice, complete, extra, delivery }
 }
 
 export type Snapshot = ReturnType<typeof snapshot>
@@ -76,9 +79,13 @@ const labels = {
   invoice: 'Частичное предложение',
   complete: 'Предложение готово',
   paid: 'Оплата подтверждена',
+  shipped: 'Товары отгружены',
+  delivered: 'Заказ получен',
 }
 
 export function scenarioLabel(view: Snapshot) {
+  if (view.delivery) return [labels[view.scenario], view.delivery.status === 'shipped'
+    ? view.delivery.window : 'Доставлены все ' + positions(view.lines.length)]
   const count = view.matched.length + ' из ' + view.lines.length
   return [labels[view.scenario], count + (view.matched.length ? ' · ' + money(view.total) : ' · Проверяем заявку')]
 }
@@ -102,6 +109,12 @@ export function historyFor(view: Snapshot) {
     events.push({ title: 'Заменили счёт на полный', detail: '№ ' + view.invoice.number + ' · ' + money(view.total) })
     if (view.invoice.payment === 'paid') {
       events.push({ title: labels.paid, detail: 'Получили ' + money(view.total) + ' по счёту № ' + view.invoice.number })
+    }
+  }
+  if (view.delivery) {
+    events.push({ title: labels.shipped, detail: 'Передали перевозчику все ' + positions(view.lines.length) })
+    if (view.delivery.status === 'delivered') {
+      events.push({ title: labels.delivered, detail: 'Доставили весь заказ' })
     }
   }
   return events.reverse()

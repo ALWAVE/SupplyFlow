@@ -3,7 +3,7 @@ import { Clock } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
 import { eta, money, positions, type Filter, type Line, type Snapshot } from './order'
 
-function ProductRow({ line, received }: { line: Line; received: boolean }) {
+function ProductRow({ line, received, delivery }: { line: Line; received: boolean; delivery: Snapshot['delivery'] }) {
   const { clientName, quantity, unit, offer } = line
   return (
     <tr>
@@ -24,8 +24,8 @@ function ProductRow({ line, received }: { line: Line; received: boolean }) {
       <td className="price"><span className="mobile-label">Цена</span>{offer ? money(offer.price) : '—'}</td>
       <td className="line-total"><span className="mobile-label">Сумма</span>{offer ? money(offer.amount) : '—'}</td>
       <td className="shipping">
-        <span className="mobile-label">Отгрузка после оплаты</span>
-        {offer?.shipping ? <span title={offer.shipping}>{eta(offer.shipping)}</span> : '—'}
+        <span className="mobile-label">{delivery ? 'Доставка' : 'Отгрузка после оплаты'}</span>
+        {delivery ? (delivery.status === 'delivered' ? 'Доставлено' : 'В пути') : offer?.shipping ? <span title={offer.shipping}>{eta(offer.shipping)}</span> : '—'}
       </td>
     </tr>
   )
@@ -63,11 +63,11 @@ export function Items({ view }: { view: Snapshot }) {
             <th scope="col" className="qty">Кол-во</th>
             <th scope="col" className="price">Цена</th>
             <th scope="col" className="line-total">Сумма</th>
-            <th scope="col" className="shipping">Отгрузка после оплаты</th>
+            <th scope="col" className="shipping">{view.delivery ? 'Доставка' : 'Отгрузка после оплаты'}</th>
           </tr>
         </thead>
         <motion.tbody key={filter} initial={{ opacity: 0.4 }} animate={{ opacity: 1 }} transition={{ duration: 0.14 }}>
-          {rows.map(line => <ProductRow key={line.id} line={line} received={received} />)}
+          {rows.map(line => <ProductRow key={line.id} line={line} received={received} delivery={view.delivery} />)}
         </motion.tbody>
       </table>
       {view.matched.length > 0 && filter !== 'pending' &&

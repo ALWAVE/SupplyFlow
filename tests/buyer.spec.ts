@@ -154,7 +154,7 @@ test('повторное нажатие и смена сценария при м
 
 test('все этапы на узких экранах и границах адаптивной сетки', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  for (const name of [/Заявка получена/, /Подбор товаров/, /Частичное предложение/, /Предложение готово/, /Оплата подтверждена/]) {
+  for (const name of [/Заявка получена/, /Подбор товаров/, /Частичное предложение/, /Предложение готово/, /Оплата подтверждена/, /Товары отгружены/, /Заказ получен/]) {
     await page.getByRole('button', { name: /Демо-режим/ }).click()
     await page.getByRole('menuitemradio', { name }).click()
     await expect(page.getByRole('menu')).toHaveCount(0)
@@ -175,7 +175,7 @@ test('демо по шагам и история без будущих собы�
   const dialog = page.getByRole('dialog', { name: 'История заявки' })
   const forward = page.getByRole('menuitem', { name: 'Далее' })
   const back = page.getByRole('menuitem', { name: 'Назад' })
-  await expect(trigger).toHaveAccessibleName(/3 из 5/)
+  await expect(trigger).toHaveAccessibleName(/3 из 7/)
   await expect(page.locator('.steps li')).toHaveCount(4)
   await expect(page.locator('.steps [aria-current]')).toHaveText('Часть готова')
   await history.click()
@@ -187,7 +187,7 @@ test('демо по шагам и история без будущих собы�
   for (const step of [4, 5]) {
     await trigger.click()
     await forward.click()
-    await expect(trigger).toHaveAccessibleName(new RegExp(step + ' из 5'))
+    await expect(trigger).toHaveAccessibleName(new RegExp(step + ' из 7'))
     await expect(page.locator('.steps [aria-current]')).toHaveText('Готово')
     await expect(page.locator('.breakdown dd')).toHaveText(['131 786 ₽', '+5 920 ₽'])
   }
@@ -195,7 +195,26 @@ test('демо по шагам и история без будущих собы�
   await expect(dialog.locator('li').first()).toContainText('Оплата подтверждена')
   await page.getByRole('button', { name: 'Закрыть историю' }).click()
   await trigger.click()
+  await forward.click()
+  await expect(page.locator('.next-action')).toContainText('15 января, с 12:00 до 16:00 МСК')
+  await expect(page.locator('td.shipping').filter({ hasText: 'В пути' })).toHaveCount(10)
+  await trigger.click()
+  await forward.click()
+  await expect(page.locator('.summary[data-delivery="delivered"] h2')).toHaveText('Заказ получен')
+  await expect(page.locator('td.shipping').filter({ hasText: 'Доставлено' })).toHaveCount(10)
+  await expect(page.locator('.payment')).toHaveText('Оплачен')
+  await expect(page.locator('.amount')).toHaveText('137 706 ₽')
+  await expect(page.locator('.next-action')).not.toContainText('МСК')
+  await history.click()
+  await expect(dialog.locator('li').first()).toContainText('Заказ получен')
+  await page.getByRole('button', { name: 'Закрыть историю' }).click()
+  await trigger.click()
   await expect(forward).toBeDisabled()
+  await back.click()
+  await expect(page.locator('.summary h2')).toHaveText('Товары отгружены')
+  await trigger.click()
+  await back.click()
+  await trigger.click()
   await back.click()
   await expect(page.locator('.payment')).toHaveText('Не оплачен')
   await trigger.click()
