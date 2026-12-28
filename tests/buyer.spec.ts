@@ -70,6 +70,9 @@ test('без горизонтальной прокрутки и обрезанн
   await page.evaluate(() => document.fonts.ready)
   for (const width of [320, 360, 390, 580, 720, 721, 768, 860, 861, 900, 901, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 844 })
+    await page.waitForFunction(target => window.innerWidth === target, width)
+    await page.evaluate(() => new Promise<void>(resolve =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
     const layout = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
       request: document.querySelector('tbody th')!.clientWidth,

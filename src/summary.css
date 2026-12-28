@@ -145,7 +145,7 @@
   .progress { padding: 13px 0; gap: 12px }
   .steps { align-items: flex-start; font-size: 13px; line-height: 1.2 }
   .steps li { flex: 1; flex-direction: column; white-space: normal; text-align: center; position: relative }
-  .steps span { max-width: 11ch; text-wrap: balance }
+  .steps span { max-width: min(100%, 11ch); text-wrap: balance; overflow-wrap: anywhere }
   .steps li svg, .steps li[data-state="next"] svg { width: 28px; height: 28px }
   .steps li:not(:last-child)::after {
     position: absolute; top: 13px; left: calc(50% + 17px); width: calc(100% - 34px);
