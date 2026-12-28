@@ -45,16 +45,16 @@ td.line-total { font-weight: 705 }
 }
 @media (max-width: 860px) {
   .items { font-size: 15px }
-  .items-head { margin: 28px 0 17px; flex-wrap: wrap }
+  .items-head { margin: 21px 0 12px; flex-wrap: wrap }
   .filters button { min-height: 37px }
   table, tbody { display: block }
   thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
   tbody tr {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    row-gap: 13px;
+    row-gap: 10px;
     border-top: 1px solid var(--line);
-    padding: 19px 0;
+    padding: 15px 0;
   }
   .items tbody tr > * { width: auto; border: 0; padding: 0; text-align: left }
   tr > :first-child, .supplier, .shipping { grid-column: 1 / -1 }

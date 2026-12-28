@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Clock } from '@phosphor-icons/react'
 import { motion } from 'motion/react'
-import { eta, money, type Filter, type Line, type Snapshot } from './order'
+import { eta, money, positions, type Filter, type Line, type Snapshot } from './order'
 
 function ProductRow({ line, received }: { line: Line; received: boolean }) {
   const { clientName, quantity, unit, offer } = line
@@ -45,7 +45,7 @@ export function Items({ view }: { view: Snapshot }) {
     <section className="items" aria-labelledby="items-title">
       <div className="items-head">
         <h2 id="items-title">Состав заявки <span>{view.lines.length}</span></h2>
-        {!received && <div className="filters" role="group" aria-label="Фильтр позиций">
+        {!received && view.pending.length > 0 && <div className="filters" role="group" aria-label="Фильтр позиций">
           {filters.map(({ id, label }) => (
             <button type="button" key={id} onClick={() => setFilter(id)}
               aria-pressed={id === filter} aria-controls="products">
@@ -73,7 +73,7 @@ export function Items({ view }: { view: Snapshot }) {
       </table>
       {view.matched.length > 0 && filter !== 'pending' &&
         <div className="subtotal">
-          <span>Итого за {view.matched.length} позиций</span>
+          <span>Итого за {positions(view.matched.length)}</span>
           <strong>{money(view.total)}</strong>
         </div>}
     </section>

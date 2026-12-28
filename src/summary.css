@@ -54,7 +54,7 @@
   width: 34.5%;
   height: auto;
   position: absolute;
-  right: -.6%;
+  right: 0;
   bottom: -11%;
   pointer-events: none;
   user-select: none;
@@ -103,7 +103,7 @@
   box-shadow: inset 0 1px 0 #ffffff26, 0 1px 2px #37217f10;
 }
 .download span:last-child { margin-left: 4px; font-size: .92em; font-weight: 475 }
-.download-icon { display: flex }
+
 .invoice p { font-size: var(--label); margin: 10px 0 0 }
 .no-invoice p { max-width: 34ch }
 
@@ -142,10 +142,10 @@
 }
 @media (max-width: 720px) {
   .summary { --pad: 17px; margin-inline: -5px; border-radius: 16px }
-  .progress { padding: 16px 0; gap: 18px }
-  .steps { align-items: flex-start; font-size: 12px; line-height: 1.2 }
+  .progress { padding: 13px 0; gap: 12px }
+  .steps { align-items: flex-start; font-size: 13px; line-height: 1.2 }
   .steps li { flex: 1; flex-direction: column; white-space: normal; text-align: center; position: relative }
-  .steps span { max-width: 10ch; text-wrap: balance }
+  .steps span { max-width: 11ch; text-wrap: balance }
   .steps li svg, .steps li[data-state="next"] svg { width: 28px; height: 28px }
   .steps li:not(:last-child)::after {
     position: absolute; top: 13px; left: calc(50% + 17px); width: calc(100% - 34px);
@@ -155,11 +155,11 @@
   .summary-copy h2 { font-size: clamp(20px, 5.1vw, 25px); margin-bottom: 7px }
   .summary-copy p { font-size: 14px; line-height: 1.46; max-width: 73% }
   .steps + .summary-copy, .steps + .summary-copy p { max-width: none }
-  .fitting { width: 35%; max-height: 77px; right: -5%; bottom: 17px }
+  .fitting { width: 30%; max-height: 75px; object-position: right; bottom: 12px }
   .invoice > div { display: block }
   .invoice-title { gap: 12px; justify-content: space-between }
-  .invoice .amount { font-size: 34px; margin: 7px 0 12px }
-  .invoice { padding: 15px 0 }
+  .invoice .amount { font-size: 31px; margin: 5px 0 9px }
+  .invoice { padding: 12px 0 }
   .invoice p { margin-top: 8px }
   .payment { padding: 3px 10px 3px 4px }
   .no-invoice .amount { margin-bottom: 0 }
@@ -170,4 +170,18 @@
   .invoice h3 { font-size: 15px }
   .payment { font-size: 12px }
   .summary-copy h2 { font-size: 19px }
+}
+.payment[data-payment="paid"] { background: #d7f4e8; color: #15583d }
+.payment[data-payment="paid"] svg { color: #138354 }
+.invoice .file-error { color: #942a29 }
+.download[aria-disabled=true] { cursor: progress }
+.spinning { animation: spin .85s linear infinite }
+@keyframes spin { to { transform: rotate(1turn) } }
+@media (prefers-reduced-motion: reduce) { .spinning { animation: none } }
+@media (max-width: 720px) {
+  .invoice p { margin-top: 6px }
+  .summary-copy p { line-height: 1.4; text-wrap: pretty }
+  .summary-copy br { display: none }
+  .summary-copy h2 { margin-bottom: 5px }
+  .steps li { min-width: 0 }
 }

@@ -1,14 +1,13 @@
-import { useState } from 'react'
+import { Download } from './Download'
 import { motion } from 'motion/react'
-import { CheckCircle, Circle, RadioButton, DotOutline, DownloadSimple } from '@phosphor-icons/react'
-import { money, type Snapshot } from './order'
+import { CheckCircle, Circle, RadioButton, DotOutline } from '@phosphor-icons/react'
+import { money, positions, type Snapshot } from './order'
 
-function Progress({ received }: { received: boolean }) {
-  const active = received ? 0 : 1
+function Progress({ active }: { active: number }) {
   return (
     <ol className="steps" aria-label="Этапы обработки">
       {['Получена', 'Подбор товаров', 'Подбор завершён'].map((step, index) => {
-        const Icon = index < active ? CheckCircle : index === active ? RadioButton : Circle
+        const Icon = index < active || active === 2 ? CheckCircle : index === active ? RadioButton : Circle
         return (
           <li key={step} data-state={index < active ? 'done' : index === active ? 'current' : 'next'}
             aria-current={index === active ? 'step' : undefined}>
@@ -22,14 +21,13 @@ function Progress({ received }: { received: boolean }) {
 }
 
 function Invoice({ view }: { view: Snapshot }) {
-  const [downloading, setDownloading] = useState(false)
   const { invoice, matched, total } = view
   if (!invoice) {
     return (
       <div className="no-invoice">
         <h3>{matched.length ? 'Предварительная сумма' : 'Счёт пока не выставлен'}</h3>
         {matched.length > 0 && <strong className="amount">{money(total)}</strong>}
-        <p>{matched.length ? 'За ' + matched.length + ' позиций. Сумма изменится по мере подбора. Готовим счёт.'
+        <p>{matched.length ? 'За ' + positions(matched.length) + '. Сумма изменится по мере подбора. Готовим счёт.'
           : 'Цены появятся, когда мы подберём товары. Тогда подготовим предложение и счёт.'}</p>
       </div>
     )
@@ -37,40 +35,37 @@ function Invoice({ view }: { view: Snapshot }) {
   return (
     <>
       <div className="invoice-title">
-        <h3>Счёт за {matched.length} позиций</h3>
-        <span className="payment"><DotOutline weight="fill" aria-hidden />
+        <h3>Счёт за {positions(matched.length)}</h3>
+        <span className="payment" data-payment={invoice.payment}><DotOutline weight="fill" aria-hidden />
           {invoice.payment === 'unpaid' ? 'Не оплачен' : invoice.payment === 'paid' ? 'Оплачен' : 'Уточняем оплату'}
         </span>
       </div>
       <strong className="amount">{money(total)}</strong>
-      <a className="download control" download={invoice.filename} href={'.' + invoice.url}
-        title={'Учебный счёт № ' + invoice.number} onClick={() => setDownloading(true)}>
-        <motion.span className="download-icon" animate={downloading ? { y: [0, 3, -1, 0] } : { y: 0 }}
-          onAnimationComplete={() => setDownloading(false)}>
-          <DownloadSimple size={23} weight="bold" aria-hidden />
-        </motion.span>
-        Скачать счёт <span>PDF</span>
-      </a>
-      <p>Учебный счёт. Оплачивать не нужно.</p>
+      <Download invoice={invoice} />
     </>
   )
 }
 
 export function Summary({ view }: { view: Snapshot }) {
   const received = view.scenario === 'received'
-  const current = view.scenario === 'invoice'
-  const title = received ? 'Заявка получена' : 'Подобрано ' + view.matched.length + ' из ' + view.lines.length + ' позиций'
+  const { complete, pending, matched, lines } = view
+  const title = received ? 'Заявка получена' : complete ? 'Все товары подобраны'
+    : 'Подобрано ' + matched.length + ' из ' + positions(lines.length)
+  const next = view.invoice?.payment === 'paid' ? 'Оплата подтверждена. Далее — отгрузка.'
+    : 'Проверьте товары и полный счёт.'
   return (
     <section className="summary" aria-label="Обработка заявки">
       <div className="progress">
-        <Progress received={received} />
-        {current && <img className="fitting" src="./fitting.webp" width="800" height="533" alt="" />}
+        <Progress active={received ? 0 : complete ? 2 : 1} />
+        {view.invoice && <motion.img className="fitting" src="./fitting.webp" width="800" height="533" alt=""
+          initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.23 }} />}
         <div className="summary-copy" aria-live="polite" aria-atomic="true">
           <motion.div key={view.scenario} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}>
             <h2>{title}</h2>
-            {received ? <p>Проверяем список из {view.lines.length} позиций. Затем начнём подбор товаров. От вас пока ничего не требуется.</p>
-              : current ? <p>Ищем тройник DN160/110 45°. Он пока не входит в счёт.<br />Итог может измениться. Действий не требуется.</p>
-              : <p>Уточняем цены и сроки отгрузки ещё по трём позициям. Можно сверить уже подобранные товары.</p>}
+            {received ? <p>Проверяем список товаров. Затем начнём подбор. От вас пока ничего не требуется.</p>
+              : complete ? <p><strong>Демо</strong> · {matched.length} из {lines.length}. {next} <br />Последняя позиция — учебный пример.</p>
+              : pending.length === 1 ? <p>Ищем {pending[0].clientName.replace(/^./u, letter => letter.toLowerCase())}. В счёт пока не входит. <br />Итог может измениться. Действий не требуется.</p>
+              : <p>Осталось подобрать {positions(pending.length)}. Можно сверить уже подобранные товары.</p>}
           </motion.div>
         </div>
       </div>

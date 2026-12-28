@@ -2,13 +2,12 @@ import { useRef, useState } from 'react'
 import * as Menu from '@radix-ui/react-dropdown-menu'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Buildings, CaretDown, Check, Copy, FileText, X } from '@phosphor-icons/react'
-import { order, type Scenario } from './order'
+import { order, scenarioIds, scenarioLabel, snapshot, type Scenario } from './order'
 
-const scenarios = [
-  { id: 'received', name: 'Заявка получена', detail: 'Проверяем список товаров' },
-  { id: 'matching', name: 'Подбор товаров', detail: 'Подобрано 7 из 10, счёт готовится' },
-  { id: 'invoice', name: 'Счёт за 9 позиций', detail: 'Одна позиция ещё в подборе' },
-] as const
+const scenarios = scenarioIds.map(id => {
+  const [name, detail] = scenarioLabel(snapshot(id))
+  return { id, name, detail }
+})
 
 type HeaderProps = { scenario: Scenario; onSelect: (value: Scenario) => void }
 

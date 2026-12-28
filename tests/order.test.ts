@@ -45,3 +45,16 @@ describe('Заявка 853933', () => {
     expect(eta('5-7 рабочих дней после оплаты')).toBe('5–7 раб. дней')
   })
 })
+
+it('итоговый счёт привязан к полному предложению и не меняет исходные данные', () => {
+  const full = snapshot('complete')
+  const paid = snapshot('paid')
+  expect(full.pending).toHaveLength(0)
+  expect(full.total).toBe(13_770_600)
+  expect(full.invoice).toMatchObject({ number: 'DEMO-853933-02', payment: 'unpaid' })
+  expect(paid.invoice).toEqual({ ...full.invoice, payment: 'paid' })
+  expect(paid.lines).toEqual(full.lines)
+  expect(paid.total).toBe(full.total)
+  expect(snapshot('invoice').lines.at(-1)?.offer).toBeNull()
+  expect(snapshot('invoice').invoice?.payment).toBe('unpaid')
+})
