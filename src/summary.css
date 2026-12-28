@@ -192,11 +192,14 @@
 .summary[data-delivery] h2 { display: flex; align-items: center; gap: .28em }
 .summary[data-delivery] h2 svg { color: var(--accent); font-size: 1.06em }
 .summary-copy small { color: var(--muted); font-size: 13px }
-.summary[data-delivery="delivered"] { background: #eaf8f1; --success: #13744f }
-.summary[data-delivery="delivered"] .steps svg,
-.summary[data-delivery="delivered"] h2,
-.summary[data-delivery="delivered"] h2 svg { color: var(--success) }
-.summary[data-delivery="delivered"] .steps li::after { border-color: var(--success) }
+.summary[data-delivery="delivered"] { background: #eaf8f1; --success: #13744f; --accent: var(--success); --violet: var(--success) }
+.summary[data-delivery="delivered"] h2 { color: var(--success) }
+.summary[data-delivery="delivered"] .history-link:hover { background: #d7f0e4 }
+.summary[data-delivery="delivered"] .download:hover { background: #0e6040 }
+.event-count {
+  min-width: 1.55em; padding-inline: .28em; line-height: 1.55; border-radius: 1em;
+  font-size: .82em; font-weight: 650; background: color-mix(in srgb, currentColor 10%, transparent);
+}
 .summary[data-delivery="delivered"] .invoice { border-color: #b7ddca }
 .summary[data-delivery="delivered"] .payment { background: #c9efdd }
 @media (prefers-reduced-motion: no-preference) {

@@ -63,7 +63,9 @@ export function Download({ invoice }: { invoice: Invoice }) {
     </button>
     <p id="download-hint" role="status" className={error ? 'file-error' : ''}>
       {error ? 'Не удалось загрузить счёт. Попробуйте ещё раз.'
-        : loading ? 'Проверяем файл…' : 'Учебный счёт. Оплачивать не нужно.'}
+        : loading ? 'Проверяем файл…'
+        : invoice.payment === 'paid' ? 'Учебный счёт можно сохранить для архива.'
+        : 'Учебный счёт. Оплачивать не нужно.'}
     </p>
   </>
 }

@@ -24,7 +24,8 @@ export type Line = Pick<Item, 'id' | 'clientName' | 'unit' | 'quantity'> & {
 // Сценарии полного предложения используют отдельный набор учебных данных.
 export function snapshot(scenario: Scenario) {
   const delivery = scenario === 'shipped' || scenario === 'delivered'
-    ? { status: scenario, window: completion.deliveryWindow } as const : null
+    ? { status: scenario, window: completion.deliveryWindow,
+        receivedAt: scenario === 'delivered' ? completion.receivedAt : null } as const : null
   const paid = scenario === 'paid' || scenario === 'shipped' || scenario === 'delivered'
   const stage = paid ? 'complete' : scenario
   const complete = stage === 'complete'
@@ -108,13 +109,13 @@ export function historyFor(view: Snapshot) {
     events.push({ title: 'Добавили тройники', detail: view.extra.quantity + ' ' + view.extra.unit + ' · +' + money(view.extra.offer.amount) })
     events.push({ title: 'Заменили счёт на полный', detail: '№ ' + view.invoice.number + ' · ' + money(view.total) })
     if (view.invoice.payment === 'paid') {
-      events.push({ title: labels.paid, detail: 'Получили ' + money(view.total) + ' по счёту № ' + view.invoice.number })
+      events.push({ title: labels.paid, detail: money(view.total) + ' · № ' + view.invoice.number })
     }
   }
   if (view.delivery) {
     events.push({ title: labels.shipped, detail: 'Передали перевозчику все ' + positions(view.lines.length) })
     if (view.delivery.status === 'delivered') {
-      events.push({ title: labels.delivered, detail: 'Доставили весь заказ' })
+      events.push({ title: labels.delivered, detail: 'Курьер передал все ' + positions(view.lines.length) + ' ' + view.delivery.receivedAt })
     }
   }
   return events.reverse()

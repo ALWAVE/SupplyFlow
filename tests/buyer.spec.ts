@@ -207,6 +207,8 @@ test('демо по шагам и история без будущих собы�
   await expect(page.locator('.next-action')).not.toContainText('МСК')
   await history.click()
   await expect(dialog.locator('li').first()).toContainText('Заказ получен')
+  await expect(dialog.locator('li').first()).toContainText('15 января в 14:35 МСК')
+  await expect(dialog.locator('li')).toHaveCount(8)
   await page.getByRole('button', { name: 'Закрыть историю' }).click()
   await trigger.click()
   await expect(forward).toBeDisabled()
@@ -221,4 +223,14 @@ test('демо по шагам и история без будущих собы�
   await page.getByRole('menuitemradio', { name: /Заявка получена/ }).click()
   await trigger.click()
   await expect(back).toBeDisabled()
+})
+
+test('логотип возвращает к исходной заявке и её истории', async ({ page }) => {
+  await page.getByRole('button', { name: /Демо-режим/ }).click()
+  await page.getByRole('menuitemradio', { name: /Заказ получен/ }).click()
+  await expect(page.locator('.event-count')).toHaveText('8')
+  await page.getByRole('link', { name: 'SupplyFlow' }).click()
+  await expect(page.locator('.event-count')).toHaveText('3')
+  await expect(page.locator('.amount')).toHaveText('131 786 ₽')
+  await expect(page.locator('.payment')).toHaveText('Не оплачен')
 })

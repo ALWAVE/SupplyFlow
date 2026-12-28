@@ -82,6 +82,20 @@
 .history li:not(:last-child)::after {
   content: ''; position: absolute; left: 7px; top: 20px; bottom: -2px; border-left: 2px solid var(--line);
 }
+.history[data-delivery="delivered"] { --accent: #13744f; --tint: #e0f6eb }
+.history[data-delivery="delivered"] li::before { background: #77b89a }
+.history[data-delivery="delivered"] li:not(:last-child)::after { border-color: #b7ddca }
+.history[data-delivery="delivered"] li:first-child {
+  background: var(--tint); padding: 14px 12px 14px 40px;
+  margin: 0 -12px 22px; border-radius: 12px;
+}
+.history[data-delivery="delivered"] li:first-child strong { color: var(--accent) }
+.history[data-delivery="delivered"] li:first-child p { text-wrap: balance }
+.history[data-delivery="delivered"] li:first-child::before {
+  content: '✓'; width: 18px; height: 18px; left: 11px; top: 16px;
+  color: white; background: var(--accent); text-align: center; font-size: 13px; font-weight: 700;
+}
+.history[data-delivery="delivered"] li:first-child::after { left: 19px; top: 100%; bottom: -24px }
 .history strong { font-weight: 610 }
 .history li p { margin-top: 3px }
 @keyframes drawer { from { transform: translateX(100%) } to { transform: none } }

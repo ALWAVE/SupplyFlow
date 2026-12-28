@@ -5,6 +5,7 @@
   "unitPriceKopecks": 148000,
   "shippingEta": "5-7 рабочих дней после оплаты",
   "deliveryWindow": "15 января, с 12:00 до 16:00 МСК",
+  "receivedAt": "15 января в 14:35 МСК",
   "invoice": {
     "number": "DEMO-853933-02",
     "filename": "invoice-complete.pdf",

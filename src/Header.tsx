@@ -96,7 +96,9 @@ export function Header(props: HeaderProps) {
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <header className="topbar">
         <div className="container topbar-inner">
-          <div className="brand"><img src="./mark.webp" alt="" />SupplyFlow</div>
+          <a className="brand" href="./" title="Вернуться к исходной заявке">
+            <img src="./mark.webp" alt="" />SupplyFlow
+          </a>
           <span className="cabinet">Кабинет покупателя</span>
           <ScenarioMenu {...props} />
           <button className="company control" aria-haspopup="dialog" aria-expanded={open}

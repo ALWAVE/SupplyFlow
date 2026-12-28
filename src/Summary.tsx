@@ -93,6 +93,7 @@ export function Summary({ view }: { view: Snapshot }) {
             <p>{detail}</p>
             <p className="next-action">{action}</p>
             {view.delivery?.status === 'shipped' && <small>Время доставки указано для примера.</small>}
+            {view.delivery?.receivedAt && <small>Вручено {view.delivery.receivedAt} · Демо</small>}
           </motion.div>
         </div>
         <History view={view} />
